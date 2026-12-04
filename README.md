@@ -112,6 +112,37 @@ export default function Footer() {
 深色模式就在自己的 `[data-theme=dark]` 底下覆寫那幾個變數，不必重寫規則。
 不想用就別呼叫，自己寫——HTML 的 class 名稱是穩定介面。
 
+### `footer.ownerCard(options) -> string`
+
+站長卡：一張「這些站是誰做的、他還在推什麼」的卡（像 PTT 鏡像站側邊那種）。網址直接印出來，看的人一眼知道會去哪。
+
+設定放在 `createBrandFooter({ owner })`：
+
+| 欄位 | 說明 |
+|---|---|
+| `owner.name` | **必填**（沒有 owner 時 `ownerCard()` 回空字串） |
+| `owner.bio` | 名字下面一句話 |
+| `owner.avatar` | 頭像網址；沒有就用名字第一個字當圓形頭像 |
+| `owner.links` | `[{ label, url }]`，照順序列；跟 `currentUrl` 同站的那行自動拿掉 |
+
+有 owner 時 `css()` 會一起帶站長卡樣式，顏色吃同一組 CSS 變數。
+
+### `createBrandSource(url, options) -> { get }`
+
+「改一份，全站更新」：清單（`{ brand, tools, owner }`）放在一個公開網址，各站在 **Node 端** 拿來渲染。
+
+```js
+const { createBrandSource, createBrandFooter } = require('brand-footer-kit');
+const source = createBrandSource('https://jeffrey0117.github.io/brand.json', { fallback: BUILT_IN });
+const data = await source.get();            // 10 分鐘快取
+const footer = createBrandFooter(data);
+html.replace('<!--owner-card-->', footer.ownerCard({ currentUrl }));
+```
+
+- 拿不到或格式壞掉 → 用上一次拿到的；一次都沒拿到 → 用 `fallback`。從不 throw。
+- `ttlMs`（預設 10 分鐘）、`timeoutMs`（預設 3 秒）、`fetchImpl`（預設全域 fetch）。
+- ⚠️ **只在伺服器端 / 建置期用。** 瀏覽器端 fetch 清單再塞 DOM，爬蟲看不到。
+
 ### `footer.pick(options) -> Array`
 
 只要挑選結果不要 HTML 時用（例如自己刻版）。參數同 `currentUrl` / `limit` / `seed`。

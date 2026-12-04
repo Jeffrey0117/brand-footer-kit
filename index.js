@@ -18,40 +18,9 @@ const DEFAULT_PREFIX = 'bfk';
 
 /* ────────────────────────────── 工具函式 ────────────────────────────── */
 
-/** HTML escape。品牌名、文案都可能含 & < > "，不 escape 會壞版或開 XSS。 */
-function escapeHtml(value) {
-  return String(value == null ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-/**
- * 只放行 http / https 的絕對網址。
- * 擋 `javascript:`、`data:` 這類；相對路徑也擋掉——站群連結一定是跨站的，
- * 出現相對路徑通常代表資料填錯，安靜吃掉比連到錯的地方好。
- */
-function isSafeUrl(url) {
-  if (typeof url !== 'string' || url === '') return false;
-  try {
-    const protocol = new URL(url).protocol;
-    return protocol === 'http:' || protocol === 'https:';
-  } catch (_) {
-    return false;
-  }
-}
-
-/** 兩個網址是不是同一個站（只看 host，忽略 www、路徑、協定）。 */
-function sameHost(a, b) {
-  try {
-    const strip = (h) => h.replace(/^www\./, '').toLowerCase();
-    return strip(new URL(a).host) === strip(new URL(b).host);
-  } catch (_) {
-    return false;
-  }
-}
+const { escapeHtml, isSafeUrl, sameHost } = require('./util');
+const { renderOwnerCard, ownerCss } = require('./owner-card');
+const { createBrandSource } = require('./brand-source');
 
 /**
  * 字串 → 32-bit 整數。用來做「每個站看到不同工具」的輪替。
@@ -120,6 +89,7 @@ function renderLink(url, label, sub, prefix, extraClass) {
  * @param {object} config
  * @param {object} config.brand            品牌：{ name, shortName, tagline, home, github, foundedYear }
  * @param {Array}  config.tools            站群完整工具清單 [{ name, blurb, url }]
+ * @param {object} [config.owner]         站長卡：{ name, bio, avatar, links: [{ label, url }] }
  * @param {string} [config.prefix]         CSS class 前綴（預設 'bfk'），跟既有樣式衝突時改這個
  * @param {number} [config.year]           當前年份（預設 new Date().getFullYear()；測試時可固定）
  */
@@ -128,6 +98,7 @@ function createBrandFooter(config) {
   const brand = cfg.brand || {};
   const tools = Array.isArray(cfg.tools) ? cfg.tools : [];
   const prefix = cfg.prefix || DEFAULT_PREFIX;
+  const owner = cfg.owner || null;
 
   if (!brand.name) throw new Error('brand-footer-kit: 缺少 brand.name');
   if (!isSafeUrl(brand.home)) throw new Error('brand-footer-kit: brand.home 必須是 http(s) 絕對網址');
@@ -213,7 +184,8 @@ function createBrandFooter(config) {
   function css() {
     const p = prefix;
     return `
-.${p}-footer{--${p}-fg:#1a1a1a;--${p}-muted:#666;--${p}-line:#e0e0e0;--${p}-card:#fff;--${p}-accent:#ff9500;
+.${p}-footer,.${p}-owner{--${p}-fg:#1a1a1a;--${p}-muted:#666;--${p}-line:#e0e0e0;--${p}-card:#fff;--${p}-accent:#ff9500}
+.${p}-footer{
   margin-top:80px;padding:50px 24px 40px;border-top:1px solid var(--${p}-line);text-align:center}
 .${p}-footer a{margin:0;text-decoration:none}
 .${p}-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;font-size:14px}
@@ -237,10 +209,20 @@ function createBrandFooter(config) {
 @media(max-width:768px){.${p}-footer{margin-top:60px;padding:36px 16px 32px}
 .${p}-list{grid-template-columns:1fr 1fr;gap:8px}.${p}-list a{padding:10px 12px}}
 @media(max-width:420px){.${p}-list{grid-template-columns:1fr}}
-`.trim();
+`.trim() + (owner ? `\n${ownerCss(p)}` : '');
   }
 
-  return { html, css, pick: (options) => pickTools(tools, options), prefix };
+  /**
+   * 站長卡 HTML。沒設定 owner 就回空字串。
+   * @param {object} [options]
+   * @param {string} [options.currentUrl] 當前站網址 — 連回本站的那行不放
+   */
+  function ownerCard(options) {
+    const opts = options || {};
+    return renderOwnerCard(owner, { prefix, currentUrl: opts.currentUrl });
+  }
+
+  return { html, css, ownerCard, pick: (options) => pickTools(tools, options), prefix };
 }
 
 module.exports = createBrandFooter;
@@ -249,3 +231,4 @@ module.exports.pickTools = pickTools;
 module.exports.escapeHtml = escapeHtml;
 module.exports.isSafeUrl = isSafeUrl;
 module.exports.sameHost = sameHost;
+module.exports.createBrandSource = createBrandSource;

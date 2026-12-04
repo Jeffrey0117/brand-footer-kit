@@ -8,3 +8,4 @@ export const pickTools = kit.pickTools;
 export const escapeHtml = kit.escapeHtml;
 export const isSafeUrl = kit.isSafeUrl;
 export const sameHost = kit.sameHost;
+export const createBrandSource = kit.createBrandSource;
