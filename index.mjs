@@ -9,3 +9,4 @@ export const escapeHtml = kit.escapeHtml;
 export const isSafeUrl = kit.isSafeUrl;
 export const sameHost = kit.sameHost;
 export const createBrandSource = kit.createBrandSource;
+export const startOwnerCard = kit.startOwnerCard;

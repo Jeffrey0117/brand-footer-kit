@@ -143,6 +143,23 @@ html.replace('<!--owner-card-->', footer.ownerCard({ currentUrl }));
 - `ttlMs`（預設 10 分鐘）、`timeoutMs`（預設 3 秒）、`fetchImpl`（預設全域 fetch）。
 - ⚠️ **只在伺服器端 / 建置期用。** 瀏覽器端 fetch 清單再塞 DOM，爬蟲看不到。
 
+### `startOwnerCard(options) -> { html, inject, stop }`（0.4.0）
+
+伺服器直接送 HTML 的站（Express、Fastify、純 node）最省事的接法：頁面放 `<!--owner-card-->`，送出前 `inject()`。
+
+```js
+const { startOwnerCard } = require('brand-footer-kit');
+const ownerCard = startOwnerCard({
+  url: 'https://jeffrey0117.github.io/brand.json',
+  currentUrl: 'https://本站/',
+  fallback: BUILT_IN,                          // 必填,第一個請求就用它
+  css: '.my-wrap .bfk-owner{--bfk-fg:#eee}',  // 只覆寫顏色變數
+});
+res.send(ownerCard.inject(html));
+```
+
+背景每 10 分鐘更新，拿不到留著現在的；計時器 unref。
+
 ### `footer.pick(options) -> Array`
 
 只要挑選結果不要 HTML 時用（例如自己刻版）。參數同 `currentUrl` / `limit` / `seed`。

@@ -232,3 +232,4 @@ module.exports.escapeHtml = escapeHtml;
 module.exports.isSafeUrl = isSafeUrl;
 module.exports.sameHost = sameHost;
 module.exports.createBrandSource = createBrandSource;
+module.exports.startOwnerCard = require('./owner-card-injector').startOwnerCard;
