@@ -35,20 +35,20 @@ const SPARK_SVG =
   '<path d="M0 28 L12 25 L22 27 L34 20 L46 22 L58 15 L70 17 L82 10 L94 12 L106 5 L120 2" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 /**
- * 最上面的收益小工具:六位數打馬賽克,讓人覺得在偷看站長的收益面板。
- * 馬賽克裡沒有任何數字(看原始碼也看不到),只是六格方塊。
+ * 最上面的收益小工具:數字模糊處理,讓人覺得在偷看站長的收益面板;整塊可以點(連到社群頁)。
+ * 模糊的是佔位數字 888,888,不是真的收益。
  */
-function renderWidget(prefix, count, here) {
-  const digits = (n) => '<i></i>'.repeat(n);
-  return (
-    `<div class="${prefix}-phone-widget">` +
+const WIDGET_FOOT = '靠 vibe coding 賺錢，打造自己的品牌';
+
+function renderWidget(prefix, href) {
+  const body =
     `<div class="${prefix}-phone-widget-head"><span>收益</span><span>本月</span></div>` +
-    `<p class="${prefix}-phone-money" aria-label="收益(打了馬賽克)">NT$ ${digits(3)},${digits(3)}</p>` +
+    `<p class="${prefix}-phone-money" aria-label="收益(模糊處理)">NT$ <span class="${prefix}-phone-blur" aria-hidden="true">888,888</span></p>` +
     SPARK_SVG.replace('{p}', prefix) +
-    `<p class="${prefix}-phone-widget-foot">一個人做了 ${count} 個 App` +
-    (here ? '<span>・這站是其中一個</span>' : '') +
-    '</p></div>'
-  );
+    `<p class="${prefix}-phone-widget-foot">${WIDGET_FOOT}</p>`;
+  return href
+    ? `<a class="${prefix}-phone-widget" href="${escapeHtml(href)}" target="_blank" rel="noopener">${body}</a>`
+    : `<div class="${prefix}-phone-widget">${body}</div>`;
 }
 
 /** works → { loose: 沒分類的, groups: [{ name, works }] },分類照第一次出現的順序。 */
@@ -126,9 +126,8 @@ function renderPhone(owner, opts) {
     groups
       .map((g) => `<section><h4 class="${prefix}-phone-group">${escapeHtml(g.name)}</h4>${renderApps(g.works, prefix, opts.currentUrl)}</section>`)
       .join('');
-  const here = Boolean(opts.currentUrl && works.some((w) => sameHost(w.url, opts.currentUrl)));
-  const banner = renderWidget(prefix, works.length, here);
   const aboutHref = aboutUrl(owner.school, opts.home, opts.currentUrl);
+  const banner = renderWidget(prefix, aboutHref);
   const about = aboutHref
     ? `<a class="${prefix}-phone-about" href="${escapeHtml(aboutHref)}" target="_blank" rel="noopener">看我怎麼做到 →</a>`
     : '';
@@ -174,16 +173,14 @@ function phoneCss(p) {
 .${p}-phone-name{max-width:64px;overflow:hidden;font-size:10.5px;white-space:nowrap;text-overflow:ellipsis;color:rgba(255,255,255,.9)}
 .${p}-phone-app.is-current .${p}-phone-name{font-weight:700}
 .${p}-phone-status{display:flex;align-items:center;gap:6px}
-.${p}-phone-widget{margin:0 4px 16px;padding:12px 14px 10px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.${p}-phone-widget{display:block;margin:0 4px 16px;padding:12px 14px 10px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;transition:transform .15s,background .15s}
+a.${p}-phone-widget:hover{transform:scale(1.02);background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.09))}
 .${p}-phone-widget-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
 .${p}-phone-widget-head span:first-child{color:#34d399}
-.${p}-phone-money{display:flex;align-items:flex-end;gap:2px;margin:6px 0 4px;font-size:22px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
-.${p}-phone-money i{display:inline-block;width:14px;height:22px;border-radius:2px;background:repeating-conic-gradient(#ffd60a 0 25%,#a37a00 0 50%) 0 0/7px 7px}
-.${p}-phone-money i:nth-child(2n){background-position:3px 4px}
-.${p}-phone-money i:nth-child(3n){background:repeating-conic-gradient(#e6b800 0 25%,#ffe55c 0 50%) 0 0/7px 7px}
+.${p}-phone-money{margin:6px 0 4px;font-size:26px;font-weight:800;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.${p}-phone-blur{display:inline-block;filter:blur(4px);user-select:none}
 .${p}-phone-spark{display:block;width:100%;height:30px;margin:2px 0 6px}
-.${p}-phone-widget-foot{margin:0;font-size:12px;font-weight:700;color:#ffd60a}
-.${p}-phone-widget-foot span{font-weight:400;color:rgba(255,255,255,.7)}
+.${p}-phone-widget-foot{margin:0;font-size:12px;font-weight:700;color:#ffd60a;white-space:nowrap}
 .${p}-phone-about{display:block;margin-top:8px;padding:11px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
 .${p}-phone-about:hover{background:rgba(255,255,255,.22)}
 @media (max-width:420px){.${p}-phone{right:12px;bottom:12px}.${p}-phone-fab-text{display:none}.${p}-phone-fab{width:48px;padding:0;justify-content:center}.${p}-phone-device{width:calc(100vw - 24px);max-width:300px}}
