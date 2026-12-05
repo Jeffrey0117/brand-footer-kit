@@ -63,7 +63,25 @@ function phoneScript(prefix) {
 }
 
 /**
- * @param {object} owner  { name, works: [{ name, desc?, url, icon?, group? }] }
+ * 「看我怎麼做到」連去哪:有 owner.school(社群/課程頁)就連那裡,並帶上 ?from=這站的網域,
+ * 那邊才能依來源換第一張圖;沒有就連作品站(opts.home)。
+ */
+function aboutUrl(school, home, currentUrl) {
+  if (!isSafeUrl(school)) return isSafeUrl(home) ? home : null;
+  let host = '';
+  try {
+    host = new URL(currentUrl).hostname.toLowerCase().replace(/^www\./, '');
+  } catch (e) {
+    host = '';
+  }
+  if (!host) return school;
+  const url = new URL(school);
+  url.searchParams.set('from', host);
+  return url.toString();
+}
+
+/**
+ * @param {object} owner  { name, works: [{ name, desc?, url, icon?, group? }], school? }
  * @param {object} opts   { prefix, home, currentUrl? }
  */
 function renderPhone(owner, opts) {
@@ -80,8 +98,9 @@ function renderPhone(owner, opts) {
   const banner =
     `<p class="${prefix}-phone-banner"><strong>一個人做了 ${works.length} 個 App</strong>` +
     (here ? '<span>這站是其中一個</span>' : '') + '</p>';
-  const about = isSafeUrl(opts.home)
-    ? `<a class="${prefix}-phone-about" href="${escapeHtml(opts.home)}" target="_blank" rel="noopener">看我怎麼做到 →</a>`
+  const aboutHref = aboutUrl(owner.school, opts.home, opts.currentUrl);
+  const about = aboutHref
+    ? `<a class="${prefix}-phone-about" href="${escapeHtml(aboutHref)}" target="_blank" rel="noopener">看我怎麼做到 →</a>`
     : '';
   return (
     `<div class="${prefix}-phone">` +

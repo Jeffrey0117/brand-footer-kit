@@ -78,6 +78,17 @@ test('the phone opens with the story banner: how many apps, and this site is one
   assert.match(phoneOf(html()), /class="bfk-phone-about"[^>]*>看我怎麼做到 →<\/a>/);
 });
 
+test('with owner.school, 看我怎麼做到 goes to the school and says which site it came from', () => {
+  const school = 'https://classroo.tw/codecat2026';
+  const make = (currentUrl, s = school) =>
+    phoneOf(createBrandFooter({ brand, owner: { name: '切版職人', works, school: s } }).ownerCard({ currentUrl }));
+  assert.match(make('https://www.shop.example/a?b=1'), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026\?from=shop\.example"/);
+  assert.match(make('not a url'), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026"/);
+  assert.match(make(undefined), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026"/);
+  assert.match(make('https://shop.example/', 'https://x.tw/s?ref=1'), /href="https:\/\/x\.tw\/s\?ref=1&amp;from=shop\.example"/);
+  assert.match(make('https://shop.example/', 'javascript:alert(1)'), /class="bfk-phone-about" href="https:\/\/jeffrey0117\.github\.io\/"/);
+});
+
 test('css nudges the pill once after a few seconds and shrinks it to a circle on phones', () => {
   const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
   assert.match(css, /animation:bfk-phone-nudge [^;]*8s 1/);
