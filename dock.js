@@ -75,7 +75,8 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock{display:inline-flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px;margin:0;padding:10px 14px 12px;list-style:none;border:1px solid var(--${p}-line);border-radius:22px;background:var(--${p}-card);box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
 .${p}-dock-item{position:relative;transition:margin .18s cubic-bezier(.2,.8,.2,1)}
 .${p}-dock-item>a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--${p}-fg);text-decoration:none;outline:none}
-.${p}-dock-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:12px;background:var(--${p}-line);color:var(--${p}-fg);font-size:20px;font-weight:800;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.${p}-dock-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--${p}-line);color:var(--${p}-fg);font-size:20px;font-weight:800;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+/* 圖片不裁圓角:21 張圖都裁的話 GPU 每次畫都很貴,捲動會卡(2026-12-05 實測) */
 .${p}-dock-icon img{width:100%;height:100%;object-fit:contain}
 .${p}-dock-item.is-current::after{content:'';position:absolute;left:50%;bottom:-8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--${p}-muted)}
 .${p}-dock-name{display:none;max-width:64px;overflow:hidden;font-size:11px;white-space:nowrap;text-overflow:ellipsis;color:var(--${p}-muted)}

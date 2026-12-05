@@ -64,3 +64,11 @@ test('many works → smaller icons so the dock stays one row', () => {
   assert.match(b.css(), /\.bfk-dock-many \.bfk-dock-icon\{width:40px;height:40px/);
   assert.match(render(), /<ul class="bfk-dock">/, 'a short list keeps the normal size');
 });
+
+test('icons are not clipped to rounded corners (that made scrolling stutter)', () => {
+  // 21 張圖都裁圓角時,GPU 每次畫都要走圓角裁切,捲到 Dock 時卡 0.16 秒(2026-12-05 實測)。
+  const css = createBrandFooter({ brand, owner }).css();
+  const iconRule = css.match(/\.bfk-dock-icon\{[^}]*\}/)[0];
+  assert.doesNotMatch(iconRule, /overflow:hidden/);
+  assert.doesNotMatch(css, /\.bfk-dock-icon img\{[^}]*border-radius/);
+});
