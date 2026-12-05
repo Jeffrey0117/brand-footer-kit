@@ -5,14 +5,14 @@
  * 最底下一行「這是誰做的?」連到作品站。像一個廣告版位,但放的是自己的作品。
  *
  * - 平常收起來,不自己跳出來蓋內容(使用者會煩,Google 也扣分)。
- * - 開關用 <details>,不靠 JS;按 ✕ 之後 7 天不再出現(一小段內嵌程式記在 localStorage)。
+ * - 開關用 <details>,不靠 JS;✕ 只是收起來,$ 按鈕一直在;按過 ✕ 的人之後不再晃(記在 localStorage)。
  * - 連結一樣寫在 HTML 裡,爬蟲看得到。圖片 lazy,沒打開不會載。
  * - 頁面裡放一個 .bfk-nophone 就不顯示(播放器之類右下角有控制的頁)。
  */
 
 const { escapeHtml, isSafeUrl, sameHost } = require('./util');
 
-const HIDE_KEY = 'bfk-phone-hidden';
+const QUIET_KEY = 'bfk-phone-quiet';
 
 const FAB_TEXT = '這站怎麼賺錢？';
 const DOLLAR_SVG =
@@ -51,13 +51,14 @@ function renderApps(works, prefix, currentUrl) {
 }
 
 function phoneScript(prefix) {
-  // 找自己所在的 .bfk-phone;7 天內按過 ✕ 就整個藏起來
+  // ✕ = 收起手機;記住這個人按過,之後按鈕不再晃
+  const quiet = `${prefix}-phone-quiet`;
   return (
     '<script>(function(){var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;' +
-    `var k='${HIDE_KEY}';try{if(+localStorage.getItem(k)>Date.now()){r.hidden=true;return}}catch(e){}` +
-    `var b=r.querySelector('.${prefix}-phone-close');`+
-    "if(b)b.addEventListener('click',function(){r.hidden=true;" +
-    'try{localStorage.setItem(k,String(Date.now()+7 * 864e5))}catch(e){}})})();</script>'
+    `var k='${QUIET_KEY}';try{if(localStorage.getItem(k))r.classList.add('${quiet}')}catch(e){}` +
+    `var d=r.querySelector('details'),b=r.querySelector('.${prefix}-phone-close');` +
+    "if(b)b.addEventListener('click',function(){if(d)d.removeAttribute('open');" +
+    `r.classList.add('${quiet}');try{localStorage.setItem(k,'1')}catch(e){}})})();</script>`
   );
 }
 
@@ -88,7 +89,7 @@ function renderPhone(owner, opts) {
     `<summary class="${prefix}-phone-fab" aria-label="${FAB_TEXT}">${DOLLAR_SVG}<span class="${prefix}-phone-fab-text">${FAB_TEXT}</span></summary>` +
     `<div class="${prefix}-phone-device">` +
     `<div class="${prefix}-phone-bar"><span>9:41</span><strong class="${prefix}-phone-owner">${escapeHtml(owner.name)}</strong>` +
-    `<button type="button" class="${prefix}-phone-close" aria-label="關閉,7 天內不再顯示">✕</button></div>` +
+    `<button type="button" class="${prefix}-phone-close" aria-label="收起">✕</button></div>` +
     `<div class="${prefix}-phone-screen">${banner}${screen}</div>${about}</div>` +
     '</details>' +
     phoneScript(prefix) +
@@ -100,10 +101,10 @@ function renderPhone(owner, opts) {
 function phoneCss(p) {
   return `
 .${p}-phone{position:fixed;right:20px;bottom:20px;z-index:2147483000;text-align:left;font-size:14px;line-height:1.4}
-.${p}-phone[hidden],:root:has(.${p}-nophone) .${p}-phone{display:none}
+:root:has(.${p}-nophone) .${p}-phone{display:none}
 .${p}-phone-fab{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;background:#111;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);cursor:pointer;list-style:none;transition:transform .15s;animation:${p}-phone-nudge .7s ease-in-out 8s 1}
 @keyframes ${p}-phone-nudge{0%,100%{transform:none}20%{transform:rotate(-6deg) scale(1.06)}40%{transform:rotate(5deg) scale(1.06)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
-.${p}-phone-box[open] .${p}-phone-fab{animation:none}
+.${p}-phone-box[open] .${p}-phone-fab,.${p}-phone-quiet .${p}-phone-fab{animation:none}
 .${p}-phone-fab::-webkit-details-marker{display:none}
 .${p}-phone-fab:hover{transform:scale(1.06)}
 .${p}-phone-fab svg{flex:none;width:20px;height:20px;color:#ffd60a}

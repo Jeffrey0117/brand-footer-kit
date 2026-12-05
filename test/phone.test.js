@@ -1,6 +1,6 @@
 'use strict';
 // 假手機:右下角一個小手機圖示,點了展開成手機桌面,全部作品照分類排好。
-// 平常收起來(不自己跳出來蓋內容);按 ✕ 之後 7 天不再出現。
+// 平常收起來(不自己跳出來蓋內容);✕ 只是收起來,$ 按鈕一直在,按過的人之後不再晃。
 // 連結一樣寫在 HTML 裡,爬蟲看得到。頁面裡放 .bfk-nophone 就不顯示(播放器之類的頁)。
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,11 +34,17 @@ test('the phone lists every safe work: ungrouped first, then a section per group
   assert.match(phone, /<a href="https:\/\/reelscript\.example\/" target="_blank" rel="noopener"/);
 });
 
-test('the phone has a close button, a link to the project site and remembers closing for 7 days', () => {
+test('✕ only folds the phone away: the $ button stays, and it stops nudging after that', () => {
   const phone = phoneOf(html());
-  assert.match(phone, /<button type="button" class="bfk-phone-close" aria-label="關閉,7 天內不再顯示">/);
+  assert.match(phone, /<button type="button" class="bfk-phone-close" aria-label="收起">/);
   assert.match(phone, /<a class="bfk-phone-about" href="https:\/\/jeffrey0117\.github\.io\/"/);
-  assert.match(phone, /<script>[^]*localStorage[^]*7 \* 864e5[^]*<\/script>/);
+  const script = /<script>([^]*?)<\/script>/.exec(phone)[1];
+  assert.match(script, /removeAttribute\('open'\)/, 'closing folds the phone');
+  assert.match(script, /classList\.add\('bfk-phone-quiet'\)/, 'remembered visitors get no nudge');
+  assert.doesNotMatch(script, /hidden/, 'the button never disappears');
+  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  assert.match(css, /\.bfk-phone-quiet \.bfk-phone-fab\{animation:none\}/);
+  assert.doesNotMatch(css, /\.bfk-phone\[hidden\]/);
 });
 
 test('the current site is marked in the phone', () => {
