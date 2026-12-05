@@ -10,6 +10,7 @@
  */
 
 const { escapeHtml, isSafeUrl, sameHost } = require('./util');
+const { renderStack, splitGroups, stackCss } = require('./stack');
 
 function displayUrl(url) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -48,14 +49,20 @@ function renderDock(owner, opts) {
   const works = owner.works.filter((w) => w && typeof w.name === 'string' && w.name && isSafeUrl(w.url));
   if (!works.length) return '';
   const title = `${owner.name}的作品`;
-  // 作品多了圖示縮小一點,維持一排(Mac 的 Dock 也是滿了就縮)
-  const many = works.length > MANY;
+  // 帶 group 的收進分類堆疊,其他直接擺;中間一條分隔線
+  const { loose, groups } = splitGroups(works);
+  const items =
+    loose.map((w) => renderWork(w, prefix, opts.currentUrl)).join('') +
+    (loose.length && groups.length ? `<li class="${prefix}-dock-sep" aria-hidden="true"></li>` : '') +
+    groups.map((g) => renderStack(g, prefix, opts.currentUrl)).join('');
+  // 圖示多了縮小一點,維持一排(Mac 的 Dock 也是滿了就縮)
+  const many = loose.length + groups.length > MANY;
   return (
     `<aside class="${prefix}-owner ${prefix}-owner-dock" aria-label="${escapeHtml(title)}">` +
     (isSafeUrl(opts.home)
       ? `<a class="${prefix}-dock-title" href="${escapeHtml(opts.home)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>`
       : `<span class="${prefix}-dock-title">${escapeHtml(title)}</span>`) +
-    `<ul class="${prefix}-dock${many ? ` ${prefix}-dock-many` : ""}">${works.map((w) => renderWork(w, prefix, opts.currentUrl)).join('')}</ul>` +
+    `<ul class="${prefix}-dock${many ? ` ${prefix}-dock-many` : ""}">${items}</ul>` +
     '</aside>'
   );
 }
@@ -105,7 +112,7 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock-tip{display:none}
 }
 @media (prefers-reduced-motion:reduce){.${p}-dock-item,.${p}-dock-icon,.${p}-dock-tip{transition:none}}
-`.trim();
+`.trim() + '\n' + stackCss(p);
 }
 
 module.exports = { renderDock, dockCss, hasWorks };

@@ -1,6 +1,6 @@
 {
   "name": "brand-footer-kit",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "站群品牌 footer：把一人開發者的各個站互相連起來。建置期產出靜態 HTML（爬蟲看得到），自動排除當前站、可輪替曝光。附站長卡、一份清單全站更新。零依賴、框架無關。",
   "main": "index.js",
   "module": "index.mjs",
@@ -22,6 +22,7 @@
     "util.js",
     "owner-card.js",
     "dock.js",
+    "stack.js",
     "brand-source.js",
     "owner-card-injector.js"
   ],
