@@ -20,6 +20,7 @@ const DEFAULT_PREFIX = 'bfk';
 
 const { escapeHtml, isSafeUrl, sameHost } = require('./util');
 const { renderOwnerCard, ownerCss } = require('./owner-card');
+const { renderDock, dockCss, hasWorks } = require('./dock');
 const { createBrandSource } = require('./brand-source');
 
 /**
@@ -209,7 +210,7 @@ function createBrandFooter(config) {
 @media(max-width:768px){.${p}-footer{margin-top:60px;padding:36px 16px 32px}
 .${p}-list{grid-template-columns:1fr 1fr;gap:8px}.${p}-list a{padding:10px 12px}}
 @media(max-width:420px){.${p}-list{grid-template-columns:1fr}}
-`.trim() + (owner ? `\n${ownerCss(p)}` : '');
+`.trim() + (owner ? `\n${ownerCss(p)}` : '') + (hasWorks(owner) ? `\n${dockCss(p)}` : '');
   }
 
   /**
@@ -219,6 +220,8 @@ function createBrandFooter(config) {
    */
   function ownerCard(options) {
     const opts = options || {};
+    // owner.works 有東西 → 畫成作品 Dock;沒有 → 原本那張連結卡
+    if (hasWorks(owner)) return renderDock(owner, { prefix, home: brand.home, currentUrl: opts.currentUrl });
     return renderOwnerCard(owner, { prefix, currentUrl: opts.currentUrl });
   }
 

@@ -193,3 +193,19 @@ node example.js
 ## License
 
 MIT © Jeffrey0117
+
+## 作品 Dock(0.5.0)
+
+`owner.works` 有東西時,`ownerCard()` 畫成一排作品圖示(像 macOS 的 Dock):滑過圖示放大、跳出介紹卡(名稱、一句話、網址)。
+本站留在 Dock 裡,底下一個小點。手機沒有滑過,圖示下直接寫名字、點了就進站。沒有 `works` 就是原本那張連結卡。
+
+```json
+"owner": {
+  "name": "切版職人",
+  "works": [
+    { "name": "Pipee", "desc": "拖放部署，即時上線", "url": "https://pipee.tw/", "icon": "https://pipee.tw/apple-touch-icon.png" }
+  ]
+}
+```
+
+`icon` 可省略,省略就用名字第一個字。顏色一樣只吃 `--bfk-*` 變數。外層容器別限制寬度(Dock 會擠成好幾排)。
