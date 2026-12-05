@@ -21,7 +21,7 @@ test('the card comes with a floating phone, collapsed by default', () => {
   const phone = phoneOf(html());
   assert.match(phone, /^<div class="bfk-phone"/);
   assert.match(phone, /<details class="bfk-phone-box">/, 'not <details open>');
-  assert.match(phone, /<summary class="bfk-phone-fab" aria-label="切版職人的作品">/);
+  assert.match(phone, /<summary class="bfk-phone-fab"/);
 });
 
 test('the phone lists every safe work: ungrouped first, then a section per group', () => {
@@ -58,4 +58,22 @@ test('the dock shows only the works marked dock, flat, then a help icon to the p
   assert.match(dock, />takeENGLISH</);
   assert.doesNotMatch(dock, /tunebox|ReelScript|bfk-dock-stack/);
   assert.match(dock, /<li class="bfk-dock-item bfk-dock-help"><a href="https:\/\/jeffrey0117\.github\.io\/"[^>]*><span class="bfk-dock-icon" aria-hidden="true">\?<\/span>/);
+});
+
+test('the button is a $ pill asking how this site makes money', () => {
+  const phone = phoneOf(html());
+  assert.match(phone, /<summary class="bfk-phone-fab" aria-label="這站怎麼賺錢？"><svg[^]*?<\/svg><span class="bfk-phone-fab-text">這站怎麼賺錢？<\/span><\/summary>/);
+});
+
+test('the phone opens with the story banner: how many apps, and this site is one of them', () => {
+  const safe = 4; // 壞的那個不算
+  assert.match(phoneOf(html('https://phrase.pipee.tw/')), new RegExp(`<p class="bfk-phone-banner"><strong>一個人做了 ${safe} 個 App</strong><span>這站是其中一個</span></p>`));
+  assert.match(phoneOf(html('https://elsewhere.example/')), new RegExp(`<p class="bfk-phone-banner"><strong>一個人做了 ${safe} 個 App</strong></p>`));
+  assert.match(phoneOf(html()), /class="bfk-phone-about"[^>]*>看我怎麼做到 →<\/a>/);
+});
+
+test('css nudges the pill once after a few seconds and shrinks it to a circle on phones', () => {
+  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  assert.match(css, /animation:bfk-phone-nudge [^;]*8s 1/);
+  assert.match(css, /@media \(max-width:420px\)\{[^\n]*\.bfk-phone-fab-text\{display:none\}/);
 });

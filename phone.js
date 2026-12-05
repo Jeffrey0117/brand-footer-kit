@@ -14,9 +14,10 @@ const { escapeHtml, isSafeUrl, sameHost } = require('./util');
 
 const HIDE_KEY = 'bfk-phone-hidden';
 
-const PHONE_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg>';
+const FAB_TEXT = '這站怎麼賺錢？';
+const DOLLAR_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M12 2v20"/><path d="M17 6.5c-.8-1.4-2.6-2.5-5-2.5-2.8 0-5 1.5-5 3.8 0 5.2 10 2.6 10 8.3 0 2.3-2.2 3.9-5 3.9-2.6 0-4.4-1.1-5.2-2.7"/></svg>';
 
 /** works → { loose: 沒分類的, groups: [{ name, works }] },分類照第一次出現的順序。 */
 function splitGroups(works) {
@@ -69,23 +70,26 @@ function renderPhone(owner, opts) {
   const works = owner.works.filter((w) => w && typeof w.name === 'string' && w.name && isSafeUrl(w.url));
   if (!works.length) return '';
   const { loose, groups } = splitGroups(works);
-  const title = `${owner.name}的作品`;
   const screen =
     (loose.length ? renderApps(loose, prefix, opts.currentUrl) : '') +
     groups
       .map((g) => `<section><h4 class="${prefix}-phone-group">${escapeHtml(g.name)}</h4>${renderApps(g.works, prefix, opts.currentUrl)}</section>`)
       .join('');
+  const here = Boolean(opts.currentUrl && works.some((w) => sameHost(w.url, opts.currentUrl)));
+  const banner =
+    `<p class="${prefix}-phone-banner"><strong>一個人做了 ${works.length} 個 App</strong>` +
+    (here ? '<span>這站是其中一個</span>' : '') + '</p>';
   const about = isSafeUrl(opts.home)
-    ? `<a class="${prefix}-phone-about" href="${escapeHtml(opts.home)}" target="_blank" rel="noopener">這是誰做的？→</a>`
+    ? `<a class="${prefix}-phone-about" href="${escapeHtml(opts.home)}" target="_blank" rel="noopener">看我怎麼做到 →</a>`
     : '';
   return (
     `<div class="${prefix}-phone">` +
     `<details class="${prefix}-phone-box">` +
-    `<summary class="${prefix}-phone-fab" aria-label="${escapeHtml(title)}">${PHONE_SVG}</summary>` +
+    `<summary class="${prefix}-phone-fab" aria-label="${FAB_TEXT}">${DOLLAR_SVG}<span class="${prefix}-phone-fab-text">${FAB_TEXT}</span></summary>` +
     `<div class="${prefix}-phone-device">` +
     `<div class="${prefix}-phone-bar"><span>9:41</span><strong class="${prefix}-phone-owner">${escapeHtml(owner.name)}</strong>` +
     `<button type="button" class="${prefix}-phone-close" aria-label="關閉,7 天內不再顯示">✕</button></div>` +
-    `<div class="${prefix}-phone-screen">${screen}</div>${about}</div>` +
+    `<div class="${prefix}-phone-screen">${banner}${screen}</div>${about}</div>` +
     '</details>' +
     phoneScript(prefix) +
     '</div>'
@@ -97,10 +101,12 @@ function phoneCss(p) {
   return `
 .${p}-phone{position:fixed;right:20px;bottom:20px;z-index:2147483000;text-align:left;font-size:14px;line-height:1.4}
 .${p}-phone[hidden],:root:has(.${p}-nophone) .${p}-phone{display:none}
-.${p}-phone-fab{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#111;color:#fff;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);cursor:pointer;list-style:none;transition:transform .15s}
+.${p}-phone-fab{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;background:#111;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);cursor:pointer;list-style:none;transition:transform .15s;animation:${p}-phone-nudge .7s ease-in-out 8s 1}
+@keyframes ${p}-phone-nudge{0%,100%{transform:none}20%{transform:rotate(-6deg) scale(1.06)}40%{transform:rotate(5deg) scale(1.06)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.${p}-phone-box[open] .${p}-phone-fab{animation:none}
 .${p}-phone-fab::-webkit-details-marker{display:none}
 .${p}-phone-fab:hover{transform:scale(1.06)}
-.${p}-phone-fab svg{width:24px;height:24px}
+.${p}-phone-fab svg{flex:none;width:20px;height:20px;color:#ffd60a}
 .${p}-phone-device{position:absolute;right:0;bottom:64px;box-sizing:border-box;display:flex;flex-direction:column;width:300px;height:min(600px,calc(100vh - 110px));padding:14px 12px 12px;border:9px solid #111;border-radius:42px;background:linear-gradient(160deg,#1f2937,#0b1020 60%,#111827);color:#fff;box-shadow:0 24px 60px -12px rgba(0,0,0,.55);animation:${p}-phone-in .18s ease-out}
 @keyframes ${p}-phone-in{from{opacity:0;transform:translateY(10px) scale(.97)}}
 .${p}-phone-bar{display:flex;align-items:center;justify-content:space-between;padding:0 8px 10px;font-size:12px}
@@ -117,10 +123,13 @@ function phoneCss(p) {
 .${p}-phone-app a:hover .${p}-phone-icon{transform:scale(1.08)}
 .${p}-phone-name{max-width:64px;overflow:hidden;font-size:10.5px;white-space:nowrap;text-overflow:ellipsis;color:rgba(255,255,255,.9)}
 .${p}-phone-app.is-current .${p}-phone-name{font-weight:700}
+.${p}-phone-banner{margin:0 4px 14px;padding:12px 14px;border-radius:16px;background:rgba(255,214,10,.14)}
+.${p}-phone-banner strong{display:block;font-size:15px;color:#ffd60a}
+.${p}-phone-banner span{display:block;margin-top:2px;font-size:12px;color:rgba(255,255,255,.75)}
 .${p}-phone-about{display:block;margin-top:8px;padding:11px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
 .${p}-phone-about:hover{background:rgba(255,255,255,.22)}
-@media (max-width:420px){.${p}-phone{right:12px;bottom:12px}.${p}-phone-device{width:calc(100vw - 24px);max-width:300px}}
-@media (prefers-reduced-motion:reduce){.${p}-phone-device{animation:none}}
+@media (max-width:420px){.${p}-phone{right:12px;bottom:12px}.${p}-phone-fab-text{display:none}.${p}-phone-fab{width:48px;padding:0;justify-content:center}.${p}-phone-device{width:calc(100vw - 24px);max-width:300px}}
+@media (prefers-reduced-motion:reduce){.${p}-phone-device,.${p}-phone-fab{animation:none}}
 `.trim();
 }
 
