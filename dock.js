@@ -10,7 +10,6 @@
  */
 
 const { escapeHtml, isSafeUrl, sameHost } = require('./util');
-const { renderStack, splitGroups, stackCss } = require('./stack');
 
 function displayUrl(url) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -49,14 +48,13 @@ function renderDock(owner, opts) {
   const works = owner.works.filter((w) => w && typeof w.name === 'string' && w.name && isSafeUrl(w.url));
   if (!works.length) return '';
   const title = `${owner.name}的作品`;
-  // 帶 group 的收進分類堆疊,其他直接擺;中間一條分隔線
-  const { loose, groups } = splitGroups(works);
-  const items =
-    loose.map((w) => renderWork(w, prefix, opts.currentUrl)).join('') +
-    (loose.length && groups.length ? `<li class="${prefix}-dock-sep" aria-hidden="true"></li>` : '') +
-    groups.map((g) => renderStack(g, prefix, opts.currentUrl)).join('');
+  // Dock 只放精選(dock: true);都沒標就放沒分類的;全部作品交給假手機
+  const marked = works.filter((w) => w.dock === true);
+  const loose = works.filter((w) => !w.group);
+  const featured = marked.length ? marked : loose.length ? loose : works;
+  const items = featured.map((w) => renderWork(w, prefix, opts.currentUrl)).join('') + renderHelp(prefix, opts.home);
   // 圖示多了縮小一點,維持一排(Mac 的 Dock 也是滿了就縮)
-  const many = loose.length + groups.length > MANY;
+  const many = featured.length + 1 > MANY;
   return (
     `<aside class="${prefix}-owner ${prefix}-owner-dock" aria-label="${escapeHtml(title)}">` +
     (isSafeUrl(opts.home)
@@ -68,6 +66,19 @@ function renderDock(owner, opts) {
 }
 
 const MANY = 14;
+
+/** 最後一格「?」:這是誰做的?→ 作品站(全部作品和故事) */
+function renderHelp(prefix, home) {
+  if (!isSafeUrl(home)) return '';
+  const q = '這是誰做的？';
+  return (
+    `<li class="${prefix}-dock-item ${prefix}-dock-help"><a href="${escapeHtml(home)}" target="_blank" rel="noopener" aria-label="${q}">` +
+    `<span class="${prefix}-dock-icon" aria-hidden="true">?</span>` +
+    `<span class="${prefix}-dock-name">${q}</span>` +
+    `<span class="${prefix}-dock-tip"><strong>${q}</strong><span>切版職人的全部作品和故事</span>` +
+    `<span class="${prefix}-dock-url">${escapeHtml(displayUrl(home))}</span></span></a></li>`
+  );
+}
 
 function hasWorks(owner) {
   return Boolean(owner && Array.isArray(owner.works) && owner.works.length);
@@ -84,6 +95,7 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock-item>a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--${p}-fg);text-decoration:none;outline:none}
 .${p}-dock-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:12px;background:var(--${p}-line);color:var(--${p}-fg);font-size:20px;font-weight:800;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .${p}-dock-icon img{width:100%;height:100%;object-fit:contain}
+.${p}-dock-help .${p}-dock-icon{background:var(--${p}-fg);color:var(--${p}-card);font-size:24px}
 .${p}-dock-item.is-current::after{content:'';position:absolute;left:50%;bottom:-8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--${p}-muted)}
 .${p}-dock-name{display:none;max-width:64px;overflow:hidden;font-size:11px;white-space:nowrap;text-overflow:ellipsis;color:var(--${p}-muted)}
 .${p}-dock-tip{position:absolute;bottom:calc(100% + 18px);left:50%;z-index:20;box-sizing:border-box;width:220px;padding:12px 14px;border:1px solid var(--${p}-line);border-radius:12px;background:var(--${p}-card);box-shadow:0 12px 32px -10px rgba(0,0,0,.35);font-size:13px;line-height:1.5;text-align:left;opacity:0;pointer-events:none;transform:translate(-50%,6px);transition:opacity .15s,transform .15s}
@@ -112,7 +124,7 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock-tip{display:none}
 }
 @media (prefers-reduced-motion:reduce){.${p}-dock-item,.${p}-dock-icon,.${p}-dock-tip{transition:none}}
-`.trim() + '\n' + stackCss(p);
+`.trim();
 }
 
 module.exports = { renderDock, dockCss, hasWorks };

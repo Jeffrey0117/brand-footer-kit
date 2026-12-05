@@ -17,12 +17,16 @@ const owner = {
   ],
 };
 
-const render = (currentUrl) => createBrandFooter({ brand, owner }).ownerCard({ currentUrl });
+const render = (currentUrl) => {
+  const h = createBrandFooter({ brand, owner }).ownerCard({ currentUrl });
+  return h.slice(0, h.indexOf('<div class="bfk-phone"')); // 只看 Dock(手機另有測試)
+};
 
 test('works → a dock with one icon per safe work, in order, links visible to crawlers', () => {
   const html = render();
   assert.match(html, /^<aside class="bfk-owner bfk-owner-dock"/);
-  assert.equal((html.match(/class="bfk-dock-item/g) || []).length, 3);
+  assert.equal((html.match(/class="bfk-dock-item"/g) || []).length, 3);
+  assert.match(html, /bfk-dock-help/, 'plus the help icon');
   assert.doesNotMatch(html, /javascript:/);
   assert.ok(html.indexOf('https://pipee.tw/') < html.indexOf('tunebox.example.com'));
   assert.doesNotMatch(html, /old\.example/, 'the dock replaces the old link list');
