@@ -148,7 +148,7 @@ function renderPhone(owner, opts) {
 /** 手機長得像手機,不跟網站配色(深色外框、深色桌布),各站一樣。 */
 function phoneCss(p) {
   return `
-.${p}-phone{position:fixed;right:20px;bottom:20px;z-index:2147483000;text-align:left;font-size:14px;line-height:1.4}
+.${p}-phone{position:fixed;right:20px;bottom:20px;z-index:2147483000;text-align:left;font-size:14px;line-height:1.4;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
 :root:has(.${p}-nophone) .${p}-phone{display:none}
 .${p}-phone-fab{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;background:#111;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px -6px rgba(0,0,0,.45);cursor:pointer;list-style:none;transition:transform .15s;animation:${p}-phone-nudge .7s ease-in-out 8s 1}
 @keyframes ${p}-phone-nudge{0%,100%{transform:none}20%{transform:rotate(-6deg) scale(1.06)}40%{transform:rotate(5deg) scale(1.06)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}

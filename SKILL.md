@@ -45,6 +45,13 @@ Linktree 式的 link-in-bio 頁面（那是 `bio-kit`）。
 - 一份清單全站共用：`createBrandSource(<作品站的 brand.json>)` 在伺服器端拿，fallback 放一份內建的。改清單 = 改作品站那個檔，各站 10 分鐘內跟上，不用重新部署。
 - 位置：有側欄放側欄；沒側欄放 footer 上方。一頁一張就好。
 
+## 右下角假手機（0.12.0 起遠端載入）
+
+- 預設 `ownerCard()` 只輸出 Dock + 一行 `<script src="https://jeffrey0117.github.io/brand-footer-kit/phone.js" async>`。手機的畫面、樣式、資料都在瀏覽器讀，**改手機 = 改 phone.js → `npm run build:browser` → 推 kit**，各站不用重新部署（GitHub Pages 快取約 10 分鐘）。
+- Dock 還是建置期寫死在 HTML（給爬蟲看的連結在這）；手機是浮動廣告位，不靠它做 SEO，所以可以遠端。
+- 改了 `phone.js`、`util.js` 或版本號沒跑 build:browser，測試會紅（比對 docs/phone.js）。
+- 站有 CSP 擋外部 script → 傳 `phone: 'inline'` 改回內嵌。
+
 ## 地雷
 
 - ⚠️ **連結必須在建置期寫死。** 用 `fetch` 在瀏覽器抓 `tools.json` 再塞 DOM，爬蟲看不到，

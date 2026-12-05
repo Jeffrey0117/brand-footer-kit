@@ -218,3 +218,4 @@ MIT © Jeffrey0117
 - 0.9.0:`owner.school` 有值時,手機最下面的「看我怎麼做到 →」連到那裡,並帶上 `?from=這站的網域`(那邊可以依來源換第一張圖);沒有就連作品站。
 - 0.10.0:手機最上面是收益小工具(收益・本月,NT$ 六格馬賽克、往上走的走勢線、一個人做了 N 個 App),狀態列有訊號和電池。馬賽克裡沒有真的數字。
 - 0.11.0:數字改成模糊(佔位數字 888,888,不是真的收益),整塊小工具可以點(跟「看我怎麼做到」連同一個地方),底下一行改成「靠 vibe coding 賺錢，打造自己的品牌」。
+- 0.12.0:**手機改成遠端載入(預設)**。ownerCard 只輸出 Dock + 一行 `<script src="https://jeffrey0117.github.io/brand-footer-kit/phone.js" async>`,手機畫面、樣式、brand.json 都在瀏覽器讀,改手機只要推 kit、不用重新部署各站(GitHub Pages 快取約 10 分鐘)。改了 phone.js 要跑 `npm run build:browser` 更新 docs/phone.js(測試會擋)。要舊做法傳 `phone: 'inline'`。

@@ -14,7 +14,7 @@ const works = [
   { name: 'ReelScript', url: 'https://reelscript.example/', group: '學英文' },
   { name: '壞的', url: 'javascript:alert(1)', group: '小玩具' },
 ];
-const html = (currentUrl) => createBrandFooter({ brand, owner: { name: '切版職人', works } }).ownerCard({ currentUrl });
+const html = (currentUrl) => createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works } }).ownerCard({ currentUrl });
 const phoneOf = (h) => h.slice(h.indexOf('<div class="bfk-phone"'));
 
 test('the card comes with a floating phone, collapsed by default', () => {
@@ -42,7 +42,7 @@ test('✕ only folds the phone away: the $ button stays, and it stops nudging af
   assert.match(script, /removeAttribute\('open'\)/, 'closing folds the phone');
   assert.match(script, /classList\.add\('bfk-phone-quiet'\)/, 'remembered visitors get no nudge');
   assert.doesNotMatch(script, /hidden/, 'the button never disappears');
-  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  const css = createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works } }).css();
   assert.match(css, /\.bfk-phone-quiet \.bfk-phone-fab\{animation:none\}/);
   assert.doesNotMatch(css, /\.bfk-phone\[hidden\]/);
 });
@@ -52,7 +52,7 @@ test('the current site is marked in the phone', () => {
 });
 
 test('css floats the phone and hides it on pages that opt out', () => {
-  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  const css = createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works } }).css();
   assert.match(css, /\.bfk-phone\{position:fixed/);
   assert.match(css, /:root:has\(\.bfk-nophone\) \.bfk-phone\{display:none\}/);
 });
@@ -90,14 +90,14 @@ test('the phone opens with a revenue widget you can tap: a blurred six-digit fig
 test('the status bar looks like a phone: time, signal and battery', () => {
   const phone = phoneOf(html());
   assert.match(phone, /class="bfk-phone-status"[^>]*><svg/);
-  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  const css = createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works } }).css();
   assert.match(css, /\.bfk-phone-blur\{[^}]*filter:blur/);
 });
 
 test('with owner.school, 看我怎麼做到 goes to the school and says which site it came from', () => {
   const school = 'https://classroo.tw/codecat2026';
   const make = (currentUrl, s = school) =>
-    phoneOf(createBrandFooter({ brand, owner: { name: '切版職人', works, school: s } }).ownerCard({ currentUrl }));
+    phoneOf(createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works, school: s } }).ownerCard({ currentUrl }));
   assert.match(make('https://www.shop.example/a?b=1'), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026\?from=shop\.example"/);
   assert.match(make('not a url'), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026"/);
   assert.match(make(undefined), /class="bfk-phone-about" href="https:\/\/classroo\.tw\/codecat2026"/);
@@ -106,7 +106,7 @@ test('with owner.school, 看我怎麼做到 goes to the school and says which si
 });
 
 test('css nudges the pill once after a few seconds and shrinks it to a circle on phones', () => {
-  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  const css = createBrandFooter({ brand, phone: 'inline', owner: { name: '切版職人', works } }).css();
   assert.match(css, /animation:bfk-phone-nudge [^;]*8s 1/);
   assert.match(css, /@media \(max-width:420px\)\{[^\n]*\.bfk-phone-fab-text\{display:none\}/);
 });

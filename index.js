@@ -15,6 +15,9 @@
  */
 
 const DEFAULT_PREFIX = 'bfk';
+// 遠端手機(瀏覽器版 phone.js,由 scripts/build-browser.js 產生,放在 kit repo 的 GitHub Pages)
+const DEFAULT_PHONE_URL = 'https://jeffrey0117.github.io/brand-footer-kit/phone.js';
+const DEFAULT_BRAND_URL = 'https://jeffrey0117.github.io/brand.json';
 
 /* ────────────────────────────── 工具函式 ────────────────────────────── */
 
@@ -94,6 +97,10 @@ function renderLink(url, label, sub, prefix, extraClass) {
  * @param {object} [config.owner]         站長卡：{ name, bio, avatar, links: [{ label, url }] }
  * @param {string} [config.prefix]         CSS class 前綴（預設 'bfk'），跟既有樣式衝突時改這個
  * @param {number} [config.year]           當前年份（預設 new Date().getFullYear()；測試時可固定）
+ * @param {string} [config.phone]          'remote'(預設):右下角手機由一行 <script> 從 GitHub Pages 載入,改手機不用重新部署;
+ *                                         'inline':手機直接畫在 HTML 裡(舊做法)
+ * @param {string} [config.phoneUrl]       遠端手機 script 的網址(預設 kit 的 GitHub Pages)
+ * @param {string} [config.brandUrl]       遠端手機讀的 brand.json(預設作品站的 brand.json)
  */
 function createBrandFooter(config) {
   const cfg = config || {};
@@ -106,6 +113,13 @@ function createBrandFooter(config) {
   if (!isSafeUrl(brand.home)) throw new Error('brand-footer-kit: brand.home 必須是 http(s) 絕對網址');
 
   const year = cfg.year || new Date().getFullYear();
+
+  // 遠端手機:網址不安全就退回內嵌,不要讓頁面少一支手機
+  const phoneUrl = cfg.phoneUrl || DEFAULT_PHONE_URL;
+  const brandUrl = cfg.brandUrl || DEFAULT_BRAND_URL;
+  const remotePhone = cfg.phone !== 'inline' && isSafeUrl(phoneUrl) && isSafeUrl(brandUrl);
+  const phoneTag = () =>
+    `<script src="${escapeHtml(phoneUrl)}" data-brand="${escapeHtml(brandUrl)}" data-prefix="${escapeHtml(prefix)}" async></script>`;
 
   /**
    * 產生 footer 的 HTML 字串。
@@ -211,7 +225,7 @@ function createBrandFooter(config) {
 @media(max-width:768px){.${p}-footer{margin-top:60px;padding:36px 16px 32px}
 .${p}-list{grid-template-columns:1fr 1fr;gap:8px}.${p}-list a{padding:10px 12px}}
 @media(max-width:420px){.${p}-list{grid-template-columns:1fr}}
-`.trim() + (owner ? `\n${ownerCss(p)}` : '') + (hasWorks(owner) ? `\n${dockCss(p)}\n${phoneCss(p)}` : '');
+`.trim() + (owner ? `\n${ownerCss(p)}` : '') + (hasWorks(owner) ? `\n${dockCss(p)}` + (remotePhone ? '' : `\n${phoneCss(p)}`) : '');
   }
 
   /**
@@ -225,7 +239,7 @@ function createBrandFooter(config) {
     // 頁尾的 Dock(精選)+ 右下角的假手機(全部作品);手機是 position:fixed,放哪都一樣
     if (hasWorks(owner)) {
       const where = { prefix, home: brand.home, currentUrl: opts.currentUrl };
-      return renderDock(owner, where) + renderPhone(owner, where);
+      return renderDock(owner, where) + (remotePhone ? phoneTag() : renderPhone(owner, where));
     }
     return renderOwnerCard(owner, { prefix, currentUrl: opts.currentUrl });
   }
