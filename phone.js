@@ -19,6 +19,38 @@ const DOLLAR_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M12 2v20"/><path d="M17 6.5c-.8-1.4-2.6-2.5-5-2.5-2.8 0-5 1.5-5 3.8 0 5.2 10 2.6 10 8.3 0 2.3-2.2 3.9-5 3.9-2.6 0-4.4-1.1-5.2-2.7"/></svg>';
 
+// 狀態列右邊:訊號 + 電池,看起來才像手機
+const STATUS_SVG =
+  '<svg viewBox="0 0 18 10" width="18" height="10" fill="currentColor" aria-hidden="true">' +
+  '<rect x="0" y="7" width="3" height="3" rx=".6"/><rect x="5" y="5" width="3" height="5" rx=".6"/>' +
+  '<rect x="10" y="2.5" width="3" height="7.5" rx=".6"/><rect x="15" y="0" width="3" height="10" rx=".6"/></svg>' +
+  '<svg viewBox="0 0 26 12" width="24" height="11" fill="none" aria-hidden="true">' +
+  '<rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".5"/>' +
+  '<rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>';
+
+// 收益走勢:一條一路往上的線(示意,不是真的資料)
+const SPARK_SVG =
+  '<svg class="{p}-phone-spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">' +
+  '<path d="M0 28 L12 25 L22 27 L34 20 L46 22 L58 15 L70 17 L82 10 L94 12 L106 5 L120 2 L120 32 L0 32 Z" fill="rgba(52,211,153,.18)"/>' +
+  '<path d="M0 28 L12 25 L22 27 L34 20 L46 22 L58 15 L70 17 L82 10 L94 12 L106 5 L120 2" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+/**
+ * 最上面的收益小工具:六位數打馬賽克,讓人覺得在偷看站長的收益面板。
+ * 馬賽克裡沒有任何數字(看原始碼也看不到),只是六格方塊。
+ */
+function renderWidget(prefix, count, here) {
+  const digits = (n) => '<i></i>'.repeat(n);
+  return (
+    `<div class="${prefix}-phone-widget">` +
+    `<div class="${prefix}-phone-widget-head"><span>收益</span><span>本月</span></div>` +
+    `<p class="${prefix}-phone-money" aria-label="收益(打了馬賽克)">NT$ ${digits(3)},${digits(3)}</p>` +
+    SPARK_SVG.replace('{p}', prefix) +
+    `<p class="${prefix}-phone-widget-foot">一個人做了 ${count} 個 App` +
+    (here ? '<span>・這站是其中一個</span>' : '') +
+    '</p></div>'
+  );
+}
+
 /** works → { loose: 沒分類的, groups: [{ name, works }] },分類照第一次出現的順序。 */
 function splitGroups(works) {
   const loose = [];
@@ -95,9 +127,7 @@ function renderPhone(owner, opts) {
       .map((g) => `<section><h4 class="${prefix}-phone-group">${escapeHtml(g.name)}</h4>${renderApps(g.works, prefix, opts.currentUrl)}</section>`)
       .join('');
   const here = Boolean(opts.currentUrl && works.some((w) => sameHost(w.url, opts.currentUrl)));
-  const banner =
-    `<p class="${prefix}-phone-banner"><strong>一個人做了 ${works.length} 個 App</strong>` +
-    (here ? '<span>這站是其中一個</span>' : '') + '</p>';
+  const banner = renderWidget(prefix, works.length, here);
   const aboutHref = aboutUrl(owner.school, opts.home, opts.currentUrl);
   const about = aboutHref
     ? `<a class="${prefix}-phone-about" href="${escapeHtml(aboutHref)}" target="_blank" rel="noopener">看我怎麼做到 →</a>`
@@ -108,7 +138,7 @@ function renderPhone(owner, opts) {
     `<summary class="${prefix}-phone-fab" aria-label="${FAB_TEXT}">${DOLLAR_SVG}<span class="${prefix}-phone-fab-text">${FAB_TEXT}</span></summary>` +
     `<div class="${prefix}-phone-device">` +
     `<div class="${prefix}-phone-bar"><span>9:41</span><strong class="${prefix}-phone-owner">${escapeHtml(owner.name)}</strong>` +
-    `<button type="button" class="${prefix}-phone-close" aria-label="收起">✕</button></div>` +
+    `<span class="${prefix}-phone-status">${STATUS_SVG}<button type="button" class="${prefix}-phone-close" aria-label="收起">✕</button></span></div>` +
     `<div class="${prefix}-phone-screen">${banner}${screen}</div>${about}</div>` +
     '</details>' +
     phoneScript(prefix) +
@@ -143,9 +173,17 @@ function phoneCss(p) {
 .${p}-phone-app a:hover .${p}-phone-icon{transform:scale(1.08)}
 .${p}-phone-name{max-width:64px;overflow:hidden;font-size:10.5px;white-space:nowrap;text-overflow:ellipsis;color:rgba(255,255,255,.9)}
 .${p}-phone-app.is-current .${p}-phone-name{font-weight:700}
-.${p}-phone-banner{margin:0 4px 14px;padding:12px 14px;border-radius:16px;background:rgba(255,214,10,.14)}
-.${p}-phone-banner strong{display:block;font-size:15px;color:#ffd60a}
-.${p}-phone-banner span{display:block;margin-top:2px;font-size:12px;color:rgba(255,255,255,.75)}
+.${p}-phone-status{display:flex;align-items:center;gap:6px}
+.${p}-phone-widget{margin:0 4px 16px;padding:12px 14px 10px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.${p}-phone-widget-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
+.${p}-phone-widget-head span:first-child{color:#34d399}
+.${p}-phone-money{display:flex;align-items:flex-end;gap:2px;margin:6px 0 4px;font-size:22px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.${p}-phone-money i{display:inline-block;width:14px;height:22px;border-radius:2px;background:repeating-conic-gradient(#ffd60a 0 25%,#a37a00 0 50%) 0 0/7px 7px}
+.${p}-phone-money i:nth-child(2n){background-position:3px 4px}
+.${p}-phone-money i:nth-child(3n){background:repeating-conic-gradient(#e6b800 0 25%,#ffe55c 0 50%) 0 0/7px 7px}
+.${p}-phone-spark{display:block;width:100%;height:30px;margin:2px 0 6px}
+.${p}-phone-widget-foot{margin:0;font-size:12px;font-weight:700;color:#ffd60a}
+.${p}-phone-widget-foot span{font-weight:400;color:rgba(255,255,255,.7)}
 .${p}-phone-about{display:block;margin-top:8px;padding:11px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
 .${p}-phone-about:hover{background:rgba(255,255,255,.22)}
 @media (max-width:420px){.${p}-phone{right:12px;bottom:12px}.${p}-phone-fab-text{display:none}.${p}-phone-fab{width:48px;padding:0;justify-content:center}.${p}-phone-device{width:calc(100vw - 24px);max-width:300px}}

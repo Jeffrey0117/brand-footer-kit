@@ -71,11 +71,28 @@ test('the button is a $ pill asking how this site makes money', () => {
   assert.match(phone, /<summary class="bfk-phone-fab" aria-label="這站怎麼賺錢？"><svg[^]*?<\/svg><span class="bfk-phone-fab-text">這站怎麼賺錢？<\/span><\/summary>/);
 });
 
-test('the phone opens with the story banner: how many apps, and this site is one of them', () => {
+test('the phone opens with a revenue widget: a six-digit figure under mosaic, how many apps, this site is one', () => {
   const safe = 4; // 壞的那個不算
-  assert.match(phoneOf(html('https://phrase.pipee.tw/')), new RegExp(`<p class="bfk-phone-banner"><strong>一個人做了 ${safe} 個 App</strong><span>這站是其中一個</span></p>`));
-  assert.match(phoneOf(html('https://elsewhere.example/')), new RegExp(`<p class="bfk-phone-banner"><strong>一個人做了 ${safe} 個 App</strong></p>`));
+  const phone = phoneOf(html('https://phrase.pipee.tw/'));
+  const widget = /<div class="bfk-phone-widget">([^]*?)<\/div><ul|<div class="bfk-phone-widget">([^]*?)<\/div><section/.exec(phone);
+  assert.ok(widget, 'widget sits at the top of the screen');
+  const w = widget[0];
+  assert.match(w, /收益/);
+  assert.match(w, /本月/);
+  const money = /<p class="bfk-phone-money"[^>]*>([^]*?)<\/p>/.exec(w)[1];
+  assert.equal((money.match(/<i><\/i>/g) || []).length, 6, 'six mosaic digits');
+  assert.doesNotMatch(money, /\d/, 'no real number hides behind the mosaic');
+  assert.match(w, /<svg[^>]*class="bfk-phone-spark"/);
+  assert.match(w, new RegExp(`一個人做了 ${safe} 個 App<span>・這站是其中一個</span>`));
+  assert.doesNotMatch(phoneOf(html('https://elsewhere.example/')), /這站是其中一個/);
   assert.match(phoneOf(html()), /class="bfk-phone-about"[^>]*>看我怎麼做到 →<\/a>/);
+});
+
+test('the status bar looks like a phone: time, signal and battery', () => {
+  const phone = phoneOf(html());
+  assert.match(phone, /class="bfk-phone-status"[^>]*><svg/);
+  const css = createBrandFooter({ brand, owner: { name: '切版職人', works } }).css();
+  assert.match(css, /\.bfk-phone-money i\{[^}]*repeating-conic-gradient/);
 });
 
 test('with owner.school, 看我怎麼做到 goes to the school and says which site it came from', () => {
