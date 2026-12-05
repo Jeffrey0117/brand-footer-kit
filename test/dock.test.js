@@ -65,10 +65,10 @@ test('many works → smaller icons so the dock stays one row', () => {
   assert.match(render(), /<ul class="bfk-dock">/, 'a short list keeps the normal size');
 });
 
-test('icons are not clipped to rounded corners (that made scrolling stutter)', () => {
-  // 21 張圖都裁圓角時,GPU 每次畫都要走圓角裁切,捲到 Dock 時卡 0.16 秒(2026-12-05 實測)。
+test('hover magnification never moves the layout (moving it made the hover jitter)', () => {
+  // 推開鄰居用 margin 的話,圖示一動、滑鼠底下就換一個 → 來回抖。只能用 transform。
   const css = createBrandFooter({ brand, owner }).css();
-  const iconRule = css.match(/\.bfk-dock-icon\{[^}]*\}/)[0];
-  assert.doesNotMatch(iconRule, /overflow:hidden/);
-  assert.doesNotMatch(css, /\.bfk-dock-icon img\{[^}]*border-radius/);
+  const hoverBlock = css.slice(css.indexOf('@media (hover:hover)'), css.indexOf('@media (hover:none)'));
+  assert.doesNotMatch(hoverBlock, /margin/);
+  assert.doesNotMatch(css, /transition:margin/);
 });

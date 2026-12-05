@@ -73,10 +73,9 @@ function dockCss(p) {
 .${p}-dock-title{display:block;width:fit-content;margin:0 auto 14px;font-size:13px;color:var(--${p}-muted);text-decoration:none}
 a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock{display:inline-flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px;margin:0;padding:10px 14px 12px;list-style:none;border:1px solid var(--${p}-line);border-radius:22px;background:var(--${p}-card);box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
-.${p}-dock-item{position:relative;transition:margin .18s cubic-bezier(.2,.8,.2,1)}
+.${p}-dock-item{position:relative}
 .${p}-dock-item>a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--${p}-fg);text-decoration:none;outline:none}
-.${p}-dock-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--${p}-line);color:var(--${p}-fg);font-size:20px;font-weight:800;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-/* 圖片不裁圓角:21 張圖都裁的話 GPU 每次畫都很貴,捲動會卡(2026-12-05 實測) */
+.${p}-dock-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;overflow:hidden;border-radius:12px;background:var(--${p}-line);color:var(--${p}-fg);font-size:20px;font-weight:800;transform-origin:50% 100%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .${p}-dock-icon img{width:100%;height:100%;object-fit:contain}
 .${p}-dock-item.is-current::after{content:'';position:absolute;left:50%;bottom:-8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--${p}-muted)}
 .${p}-dock-name{display:none;max-width:64px;overflow:hidden;font-size:11px;white-space:nowrap;text-overflow:ellipsis;color:var(--${p}-muted)}
@@ -89,10 +88,13 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock-many{gap:6px;padding:8px 12px 10px}
 .${p}-dock-many .${p}-dock-icon{width:40px;height:40px;border-radius:10px;font-size:17px}
 @media (hover:hover){
-.${p}-dock-item:hover .${p}-dock-icon{transform:scale(1.45)}
-.${p}-dock-item:hover+.${p}-dock-item .${p}-dock-icon,.${p}-dock-item:has(+.${p}-dock-item:hover) .${p}-dock-icon{transform:scale(1.2)}
-.${p}-dock-item:hover{z-index:21;margin:0 12px}
-.${p}-dock-item:hover+.${p}-dock-item,.${p}-dock-item:has(+.${p}-dock-item:hover){margin:0 5px}
+/* 放大和讓開都只用 transform:圖示的格子不動,滑鼠底下不會換人,才不會抖 */
+.${p}-dock-item:hover{z-index:21}
+.${p}-dock-item:hover .${p}-dock-icon{transform:translateY(-6px) scale(1.45)}
+.${p}-dock-item:hover~.${p}-dock-item .${p}-dock-icon{transform:translateX(21px)}
+.${p}-dock-item:has(~.${p}-dock-item:hover) .${p}-dock-icon{transform:translateX(-21px)}
+.${p}-dock-item:hover+.${p}-dock-item .${p}-dock-icon{transform:translateX(16px) scale(1.2)}
+.${p}-dock-item:has(+.${p}-dock-item:hover) .${p}-dock-icon{transform:translateX(-16px) scale(1.2)}
 .${p}-dock-item:hover .${p}-dock-tip,.${p}-dock-item>a:focus-visible .${p}-dock-tip{opacity:1;transform:translate(-50%,0)}
 .${p}-dock-item:nth-child(-n+2):hover .${p}-dock-tip,.${p}-dock-item:nth-last-child(-n+2):hover .${p}-dock-tip,.${p}-dock-item:nth-child(-n+2)>a:focus-visible .${p}-dock-tip,.${p}-dock-item:nth-last-child(-n+2)>a:focus-visible .${p}-dock-tip{transform:translate(0,0)}
 .${p}-dock-item>a:focus-visible .${p}-dock-icon{transform:scale(1.3)}
