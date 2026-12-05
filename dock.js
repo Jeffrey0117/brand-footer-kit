@@ -48,15 +48,19 @@ function renderDock(owner, opts) {
   const works = owner.works.filter((w) => w && typeof w.name === 'string' && w.name && isSafeUrl(w.url));
   if (!works.length) return '';
   const title = `${owner.name}的作品`;
+  // 作品多了圖示縮小一點,維持一排(Mac 的 Dock 也是滿了就縮)
+  const many = works.length > MANY;
   return (
     `<aside class="${prefix}-owner ${prefix}-owner-dock" aria-label="${escapeHtml(title)}">` +
     (isSafeUrl(opts.home)
       ? `<a class="${prefix}-dock-title" href="${escapeHtml(opts.home)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>`
       : `<span class="${prefix}-dock-title">${escapeHtml(title)}</span>`) +
-    `<ul class="${prefix}-dock">${works.map((w) => renderWork(w, prefix, opts.currentUrl)).join('')}</ul>` +
+    `<ul class="${prefix}-dock${many ? ` ${prefix}-dock-many` : ""}">${works.map((w) => renderWork(w, prefix, opts.currentUrl)).join('')}</ul>` +
     '</aside>'
   );
 }
+
+const MANY = 14;
 
 function hasWorks(owner) {
   return Boolean(owner && Array.isArray(owner.works) && owner.works.length);
@@ -81,6 +85,8 @@ a.${p}-dock-title:hover{color:var(--${p}-fg)}
 .${p}-dock-tip .${p}-dock-url{margin-top:4px;color:var(--${p}-accent);word-break:break-all}
 .${p}-dock-item:nth-child(-n+2) .${p}-dock-tip{left:0;transform:translate(0,6px)}
 .${p}-dock-item:nth-last-child(-n+2) .${p}-dock-tip{left:auto;right:0;transform:translate(0,6px)}
+.${p}-dock-many{gap:6px;padding:8px 12px 10px}
+.${p}-dock-many .${p}-dock-icon{width:40px;height:40px;border-radius:10px;font-size:17px}
 @media (hover:hover){
 .${p}-dock-item:hover .${p}-dock-icon{transform:scale(1.45)}
 .${p}-dock-item:hover+.${p}-dock-item .${p}-dock-icon,.${p}-dock-item:has(+.${p}-dock-item:hover) .${p}-dock-icon{transform:scale(1.2)}

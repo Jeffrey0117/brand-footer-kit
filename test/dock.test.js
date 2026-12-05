@@ -56,3 +56,11 @@ test('css includes the dock styles', () => {
   assert.match(css, /\.bfk-dock-tip\{/);
   assert.match(css, /@media \(hover:none\)/);
 });
+
+test('many works → smaller icons so the dock stays one row', () => {
+  const many = { ...owner, works: Array.from({ length: 15 }, (_, i) => ({ name: `w${i}`, url: `https://w${i}.example/` })) };
+  const b = createBrandFooter({ brand, owner: many });
+  assert.match(b.ownerCard(), /<ul class="bfk-dock bfk-dock-many">/);
+  assert.match(b.css(), /\.bfk-dock-many \.bfk-dock-icon\{width:40px;height:40px/);
+  assert.match(render(), /<ul class="bfk-dock">/, 'a short list keeps the normal size');
+});
